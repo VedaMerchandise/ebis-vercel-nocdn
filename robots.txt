@@ -1,0 +1,18 @@
+# robots.txt — Block all search engine indexing
+# This site is for testing/staging purposes only
+
+User-agent: *
+Disallow: /
+
+# Block all known bots explicitly
+User-agent: Googlebot
+Disallow: /
+
+User-agent: Bingbot
+Disallow: /
+
+User-agent: Yandex
+Disallow: /
+
+User-agent: Baiduspider
+Disallow: /

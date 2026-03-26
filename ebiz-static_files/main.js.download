@@ -1,0 +1,97 @@
+(function($) {
+  'use strict';
+
+  // Mobile nav toggle
+  $(document).on('click', '#navToggle', function() {
+    $(this).toggleClass('active');
+    $('#mainNav').toggleClass('open');
+    var expanded = $(this).hasClass('active');
+    $(this).attr('aria-expanded', expanded);
+  });
+  // Close mobile nav on link click
+  $(document).on('click', '.main-nav a', function() {
+    $('#navToggle').removeClass('active').attr('aria-expanded','false');
+    $('#mainNav').removeClass('open');
+  });
+
+  // FAQ Accordion
+  $(document).on('click', '.faq-q', function() {
+    var $item = $(this).closest('.faq-item');
+    var isOpen = $item.hasClass('open');
+    $('.faq-item').removeClass('open').find('.faq-a').slideUp(200);
+    if (!isOpen) $item.addClass('open').find('.faq-a').slideDown(200);
+  });
+
+  // Tab bar active on scroll
+  $(window).on('scroll', function() {
+    var pos = $(window).scrollTop() + 130;
+    ['benefits','process','pricing','overview','features','faq'].forEach(function(id) {
+      var $s = $('#' + id);
+      if ($s.length && $s.offset().top <= pos && $s.offset().top + $s.outerHeight() > pos) {
+        $('.tab-bar a').removeClass('active');
+        $('.tab-bar a[href="#' + id + '"]').addClass('active');
+      }
+    });
+  });
+
+  // Tab bar click smooth scroll
+  $('.tab-bar a').on('click', function(e) {
+    e.preventDefault();
+    var t = $(this).attr('href');
+    if ($(t).length) $('html,body').animate({ scrollTop: $(t).offset().top - 130 }, 400);
+  });
+
+  // Smooth scroll all anchors
+  $('a[href^="#"]').not('.tab-bar a').on('click', function(e) {
+    var t = $(this).attr('href');
+    if (t !== '#' && $(t).length) { e.preventDefault(); $('html,body').animate({ scrollTop: $(t).offset().top - 100 }, 400); }
+  });
+
+  // Lead Form
+  $('#l-submit').on('click', function() {
+    var name = $('#l-name').val().trim(), email = $('#l-email').val().trim(), phone = $('#l-phone').val().trim();
+    var tc = $('#l-tc').is(':checked'), $msg = $('#lead-msg'), $btn = $(this);
+    if (!name || !email || !phone) {
+      $msg.show().css({ background:'#fee', color:'#c0392b', border:'1px solid #f5c6cb' }).text('Please fill in all required fields.');
+      return;
+    }
+    if (!tc) {
+      $msg.show().css({ background:'#fee', color:'#c0392b', border:'1px solid #f5c6cb' }).text('Please accept the Terms & Conditions.');
+      return;
+    }
+    $btn.text('Submitting…').prop('disabled', true);
+    if (typeof ebizData !== 'undefined') {
+      $.post(ebizData.ajaxurl, { action:'ebiz_lead', nonce:ebizData.nonce, name:name, email:email, phone:phone }, function(r) {
+        $msg.show().css({ background:'#eaf8ee', color:'#27AE60', border:'1px solid #b2dfdb' }).text(r.data.message || 'Thank you! We will call you shortly.');
+        $('#l-name,#l-email,#l-phone').val(''); $('#l-tc').prop('checked',false);
+        $btn.text('Book an Appointment →').prop('disabled', false);
+      });
+    } else {
+      setTimeout(function() {
+        $msg.show().css({ background:'#eaf8ee', color:'#27AE60', border:'1px solid #b2dfdb' }).text('Thank you! We will call you shortly.');
+        $btn.text('Book an Appointment →').prop('disabled', false);
+      }, 600);
+    }
+  });
+
+  // Dot nav
+  $('.dot-nav .dot').on('click', function() { $('.dot-nav .dot').removeClass('active'); $(this).addClass('active'); });
+
+  // Legal Accordion
+  $(document).on('click', '.ebiz-accordion-header', function() {
+    var $item = $(this).closest('.ebiz-accordion-item');
+    var isOpen = $item.hasClass('active');
+    $('.ebiz-accordion-item').removeClass('active');
+    if (!isOpen) $item.addClass('active');
+  });
+
+  // Legal Tabs
+  $(document).on('click', '.legal-tab-btn', function() {
+    var target = $(this).data('target');
+    $('.legal-tab-btn').removeClass('active');
+    $(this).addClass('active');
+    $('.legal-tab-pane').removeClass('active');
+    $('#' + target).addClass('active');
+  });
+
+})(jQuery);
